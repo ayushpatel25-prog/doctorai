@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOCTOR AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f0f8ff; /* Light blue background for colorful feel */
+            color: #333;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            color: #4CAF50; /* Green for health theme */
+            animation: fadeIn 2s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .robot-container {
+            width: 200px;
+            height: 300px;
+            margin: 20px auto;
+            position: relative;
+        }
+        .robot-head {
+            width: 60px;
+            height: 60px;
+            background-color: #B0BEC5; /* Metallic gray */
+            border-radius: 10px;
+            position: absolute;
+            top: 20px;
+            left: 70px;
+            animation: glow 1.5s ease-in-out infinite;
+        }
+        .robot-eye-left, .robot-eye-right {
+            width: 10px;
+            height: 10px;
+            background-color: #FF5722; /* Orange eyes */
+            border-radius: 50%;
+            position: absolute;
+            top: 20px;
+            animation: blink 2s ease-in-out infinite;
+        }
+        .robot-eye-left {
+            left: 15px;
+        }
+        .robot-eye-right {
+            left: 35px;
+        }
+        .robot-body {
+            width: 100px;
+            height: 120px;
+            background-color: #78909C; /* Darker metallic gray */
+            border-radius: 15px;
+            position: absolute;
+            top: 80px;
+            left: 50px;
+        }
+        .robot-antenna {
+            width: 10px;
+            height: 30px;
+            background-color: #FF5722; /* Orange antenna */
+            position: absolute;
+            top: -10px;
+            left: 95px;
+            animation: rotate 2s linear infinite;
+        }
+        .robot-antenna::after {
+            content: '';
+            width: 15px;
+            height: 15px;
+            background-color: #FF5722;
+            border-radius: 50%;
+            position: absolute;
+            top: -10px;
+            left: -2.5px;
+        }
+        .robot-hand-left, .robot-hand-right, .robot-leg-left, .robot-leg-right {
+            background-color: #78909C; /* Match body color */
+            position: absolute;
+            animation: shake 0.5s ease-in-out infinite alternate;
+        }
+        .robot-hand-left {
+            width: 20px;
+            height: 40px;
+            border-radius: 5px;
+            top: 100px;
+            left: 30px;
+            transform-origin: top;
+        }
+        .robot-hand-right {
+            width: 20px;
+            height: 40px;
+            border-radius: 5px;
+            top: 100px;
+            left: 150px;
+            transform-origin: top;
+        }
+        .robot-leg-left {
+            width: 25px;
+            height: 50px;
+            border-radius: 5px;
+            top: 200px;
+            left: 60px;
+            transform-origin: top;
+        }
+        .robot-leg-right {
+            width: 25px;
+            height: 50px;
+            border-radius: 5px;
+            top: 200px;
+            left: 115px;
+            transform-origin: top;
+        }
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px #B0BEC5; }
+            50% { box-shadow: 0 0 20px #4CAF50; }
+        }
+        @keyframes blink {
+            0%, 100% { background-color: #FF5722; }
+            50% { background-color: #4CAF50; }
+        }
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes shake {
+            from { transform: rotate(-5deg); }
+            to { transform: rotate(5deg); }
+        }
+        p.intro {
+            font-size: 18px;
+            color: #FF5722; /* Orange for warmth */
+        }
+        .question {
+            margin: 30px 0;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            display: none;
+        }
+        .question.active {
+            display: block;
+        }
+        .question p {
+            font-weight: bold;
+            color: #2196F3; /* Blue for calmness */
+        }
+        .options {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+        }
+        .option-btn {
+            background-color: #4CAF50; /* Green buttons */
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.3s, background-color 0.3s;
+            font-size: 16px;
+        }
+        .option-btn:hover {
+            transform: scale(1.1);
+            background-color: #45a049;
+        }
+        .option-btn.selected {
+            background-color: #FF5722; /* Orange when selected */
+            transform: scale(1.1);
+        }
+        #next-btn, #submit-btn {
+            background-color: #2196F3;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 18px;
+            margin-top: 20px;
+            transition: transform 0.3s;
+        }
+        #next-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        #next-btn:hover:not(:disabled), #submit-btn:hover {
+            transform: scale(1.05);
+        }
+        #result {
+            margin-top: 30px;
+            font-size: 20px;
+            color: #FF5722;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            text-align: left;
+        }
+        #result h3 {
+            color: #2196F3;
+            margin-top: 20px;
+        }
+        #result ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>DOCTOR AI</h1>
+    <div class="robot-container">
+        <div class="robot-head">
+            <div class="robot-eye-left"></div>
+            <div class="robot-eye-right"></div>
+        </div>
+        <div class="robot-body"></div>
+        <div class="robot-antenna"></div>
+        <div class="robot-hand-left"></div>
+        <div class="robot-hand-right"></div>
+        <div class="robot-leg-left"></div>
+        <div class="robot-leg-right"></div>
+    </div>
+    <p class="intro">Welcome to Doctor AI, your colorful companion for mental health check-ins. Answer the questions below honestly. Remember, this is not real medical advice!</p>
+    
+    <div id="questions">
+        <div class="question" data-qid="1">
+            <p>1. Over the last 2 weeks, how often have you had little interest or pleasure in doing things?</p>
+            <div class="options">
+                <button class="option-btn" data-value="0">Not at all</button>
+                <button class="option-btn" data-value="1">Several days</button>
+                <button class="option-btn" data-value="2">More than half the days</button>
+                <button class="option-btn" data-value="3">Nearly every day</button>
+            </div>
+        </div>
+        <div class="question" data-qid="2">
+            <p>2. Over the last 2 weeks, how often have you felt down, depressed, or hopeless?</p>
+            <div class="options">
+                <button class="option-btn" data-value="0">Not at all</button>
+                <button class="option-btn" data-value="1">Several days</button>
+                <button class="option-btn" data-value="2">More than half the days</button>
+                <button class="option-btn" data-value="3">Nearly every day</button>
+            </div>
+        </div>
+        <div class="question" data-qid="3">
+            <p>3. Over the last 2 weeks, how often have you had trouble falling or staying asleep, or sleeping too much?</p>
+            <div class="options">
+                <button class="option-btn" data-value="0">Not at all</button>
+                <button class="option-btn" data-value="1">Several days</button>
+                <button class="option-btn" data-value="2">More than half the days</button>
+                <button class="option-btn" data-value="3">Nearly every day</button>
+            </div>
+        </div>
+        <div class="question" data-qid="4">
+            <p>4. Over the last 2 weeks, how often have you felt tired or had little energy?</p>
+            <div class="options">
+                <button class="option-btn" data-value="0">Not at all</button>
+                <button class="option-btn" data-value="1">Several days</button>
+                <button class="option-btn" data-value="2">More than half the days</button>
+                <button class="option-btn" data-value="3">Nearly every day</button>
+            </div>
+        </div>
+        <div class="question" data-qid="5">
+            <p>5. Over the last 2 weeks, how often have you had poor appetite or overeating?</p>
+            <div class="options">
+                <button class="option-btn" data-value="0">Not at all</button>
+                <button class="option-btn" data-value="1">Several days</button>
+                <button class="option-btn" data-value="2">More than half the days</button>
+                <button class="option-btn" data-value="3">Nearly every day</button>
+            </div>
+        </div>
+        <div class="question" data-qid="6">
+            <p>6. Over the last 2 weeks, how often have you felt bad about yourself — or that you are a failure or have let yourself or your family down?</p>
+            <div class="options">
+                <button class="option-btn" data-value="0">Not at all</button>
+                <button class="option-btn" data-value="1">Several days</button>
+                <button class="option-btn" data-value="2">More than half the days</button>
+                <button class="option-btn" data-value="3">Nearly every day</button>
+            </div>
+        </div>
+        <div class="question" data-qid="7">
+            <p>7. Over the last 2 weeks, how often have you had trouble concentrating on things, such as reading the newspaper or watching television?</p>
+            <div class="options">
+                <button class="option-btn" data-value="0">Not at all</button>
+                <button class="option-btn" data-value="1">Several days</button>
+                <button class="option-btn" data-value="2">More than half the days</button>
+                <button class="option-btn" data-value="3">Nearly every day</button>
+            </div>
+        </div>
+    </div>
+    
+    <button id="next-btn" disabled>Next</button>
+    <button id="submit-btn" style="display: none;">Submit Answers</button>
+    <div id="result"></div>
+
+    <script>
+        const answers = {};
+        let currentQuestion = 1;
+        const totalQuestions = 7;
+
+        // Show only the first question initially
+        document.querySelector(`.question[data-qid="1"]`).classList.add('active');
+
+        // Handle option button clicks
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const qid = btn.closest('.question').dataset.qid;
+                const siblings = btn.parentElement.querySelectorAll('.option-btn');
+                siblings.forEach(sib => sib.classList.remove('selected'));
+                btn.classList.add('selected');
+                answers[qid] = parseInt(btn.dataset.value);
+                // Enable Next button once an answer is selected
+                document.getElementById('next-btn').disabled = false;
+            });
+        });
+
+        // Handle Next button clicks
+        document.getElementById('next-btn').addEventListener('click', () => {
+            if (answers[currentQuestion] === undefined) {
+                alert('Please select an answer before proceeding!');
+                return;
+            }
+            // Hide current question
+            document.querySelector(`.question[data-qid="${currentQuestion}"]`).classList.remove('active');
+            currentQuestion++;
+            if (currentQuestion <= totalQuestions) {
+                // Show next question
+                document.querySelector(`.question[data-qid="${currentQuestion}"]`).classList.add('active');
+                // Disable Next button until an answer is selected
+                document.getElementById('next-btn').disabled = true;
+            }
+            if (currentQuestion > totalQuestions) {
+                // Hide Next button and show Submit button
+                document.getElementById('next-btn').style.display = 'none';
+                document.getElementById('submit-btn').style.display = 'inline-block';
+            }
+        });
+
+        // Handle Submit button clicks
+        document.getElementById('submit-btn').addEventListener('click', () => {
+            let score = 0;
+            for (let i = 1; i <= totalQuestions; i++) {
+                if (answers[i] !== undefined) {
+                    score += answers[i];
+                } else {
+                    alert('Please answer all questions!');
+                    return;
+                }
+            }
+            let suggestion = '';
+            let prescription = '';
+            const lifestyleSuggestions = `
+                <h3>Lifestyle Recommendations</h3>
+                <ul>
+                    <li><strong>Yoga and Meditation:</strong> Practice 15-30 minutes of yoga daily, such as Child's Pose or Cat-Cow stretches, to reduce stress. Try guided meditation apps for 10 minutes daily to improve mindfulness.</li>
+                    <li><strong>Hydration:</strong> Drink 8-10 glasses of water daily to stay hydrated, which supports mental clarity and overall health.</li>
+                    <li><strong>Sleep Hygiene:</strong> Aim for 7-9 hours of sleep per night. Maintain a consistent sleep schedule and avoid screens 1 hour before bed.</li>
+                    <li><strong>Physical Activity:</strong> Engage in 30 minutes of moderate exercise, like walking or cycling, at least 5 days a week to boost mood.</li>
+                    <li><strong>Nutrition:</strong> Eat a balanced diet rich in fruits, vegetables, whole grains, and lean proteins to support mental health.</li>
+                    <li><strong>Social Connection:</strong> Spend time with friends or family regularly, or join a support group to reduce feelings of isolation.</li>
+                </ul>
+            `;
+            if (score <= 4) {
+                suggestion = 'No significant symptoms detected. No medication is suggested. Focus on maintaining a healthy lifestyle to support your well-being.';
+                prescription = 'None';
+            } else if (score <= 8) {
+                suggestion = 'Mild symptoms observed. Consider therapy or lifestyle changes to manage symptoms effectively. Medication is typically not needed.';
+                prescription = 'None';
+            } else if (score <= 12) {
+                suggestion = 'Moderate symptoms observed. You may benefit from an antidepressant to help manage symptoms.';
+                prescription = 'Fluoxetine (Prozac), 20 mg daily, taken in the morning with food. Follow up with a psychiatrist in 4 weeks.';
+            } else if (score <= 16) {
+                suggestion = 'Moderately severe symptoms observed. An antidepressant may be considered to help stabilize your mood.';
+                prescription = 'Sertraline (Zoloft), 50 mg daily, taken in the morning or evening. Follow up with a psychiatrist in 2-4 weeks.';
+            } else {
+                suggestion = 'Severe symptoms observed. Seek immediate professional help for a comprehensive evaluation. Medication may be considered by a doctor.';
+                prescription = 'Venlafaxine (Effexor), 75 mg daily, taken with food. Immediate consultation with a psychiatrist is strongly recommended.';
+            }
+            document.getElementById('result').innerHTML = `
+                <strong>Your total score: ${score}/21</strong><br><br>
+                <strong>Assessment:</strong> ${suggestion}<br><br>
+                <h3>Fictional Prescription</h3>
+                <p>${prescription}</p>
+                ${lifestyleSuggestions}
+                <br><strong>Disclaimer: This is fictional and not real medical advice. Please consult a licensed psychiatrist for proper evaluation and treatment.</strong>
+            `;
+            // Hide Submit button after showing result
+            document.getElementById('submit-btn').style.display = 'none';
+        });
+    </script>
+</body>
+</html>
